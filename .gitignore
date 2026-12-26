@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+
+data/full/
+data/sample/
+results_sample/
+*.parquet
+
+!data/batter_lookup.csv
+!data/sample_swings.csv
+!data/sample_changeups.csv
+!results/**
+!figures/**
