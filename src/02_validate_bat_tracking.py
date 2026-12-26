@@ -331,8 +331,10 @@ def main() -> None:
         con.execute(f"CREATE VIEW {table} AS SELECT * FROM "
                     f"read_parquet({sql_path(data_dir / (table + '.parquet'))})")
 
-    leaderboard = seasons[(seasons["game_year"] == 2026)
-                          & (seasons["n_comp_swings"] >= limits["qualified"])]
+    qualified_seasons = seasons[seasons["n_comp_swings"] >= limits["qualified"]].sort_values(
+        ["game_year", "avg_bat_speed", "batter_id"], ascending=[True, False, True]
+    )
+    leaderboard = qualified_seasons[qualified_seasons["game_year"] == 2026]
     forecast = incremental_forecast(pairs_24_25, pairs_25_26)
     experiment = natural_experiment(pd.concat([pairs_24_25, pairs_25_26], ignore_index=True))
     outputs = {
@@ -346,6 +348,7 @@ def main() -> None:
         "rq4_swing_changers_2026.csv": swing_changers(pairs_25_26),
         "batter_leaderboard_2026.csv": leaderboard.sort_values(
             ["avg_bat_speed", "batter_id"], ascending=[False, True]),
+        "batter_seasons_qualified.csv": qualified_seasons,
     }
     con.close()
 

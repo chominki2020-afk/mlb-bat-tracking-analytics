@@ -41,17 +41,23 @@ Full statistical notes and 2025→2026 player case studies (Miguel Vargas, Cam S
 
 ## Quick Start
 
-Committed 3-season real samples (`data/sample_swings.csv` 29,400 swings, `data/sample_changeups.csv` 10,500 pitches, `data/batter_lookup.csv` 903 batters) let anyone reproduce the full workflow and 58 automated checks without the 1.32 GB raw CSVs:
+Committed 3-season real samples (`data/sample_swings.csv` 29,400 swings, `data/sample_changeups.csv` 10,500 pitches, `data/batter_lookup.csv` 903 batters) and pre-aggregated tables in `results/` let anyone launch the 4-tab Streamlit web app (`app.py`) and run all automated tests without the 1.32 GB raw CSVs:
 
 ```bash
 pip install -r requirements.txt
 
-# 1) Reproduce sample pipeline and run 58 automated verification checks
+# 1) Launch the 4-tab interactive Streamlit web app (402 qualified 2026 batters & RQ1-RQ4)
+streamlit run app.py
+
+# 2) Run automated Streamlit AppTest and helper checks
+python tests/test_app.py
+
+# 3) Reproduce sample pipeline and run 61 automated verification checks
 python src/01_prepare_data.py --mode sample
 python src/02_validate_bat_tracking.py --mode sample
 python tests/test_bat_tracking.py --mode sample
 
-# 2) Reproduce full 979k-swing pipeline, 4 figures, and 66 full checks
+# 4) Reproduce full 979k-swing pipeline, 4 figures, and 69 full checks
 python src/01_prepare_data.py --mode full --raw-dir /path/to/statcast_csvs
 python src/02_validate_bat_tracking.py --mode full
 python src/03_make_figures.py --results-dir results --figures-dir figures

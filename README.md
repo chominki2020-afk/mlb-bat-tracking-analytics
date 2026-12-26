@@ -45,17 +45,23 @@
 
 ## 빠른 실행 (Quick Start)
 
-저장소에 포함된 **실제 3시즌 경량 샘플**(`data/sample_swings.csv` 29,400스윙 · `data/sample_changeups.csv` 10,500구 · `data/batter_lookup.csv` 903명)만으로 대용량 원본 CSV 없이 전체 파이프라인과 58개 자동 테스트를 즉시 재현할 수 있습니다.
+저장소에 포함된 **실제 3시즌 경량 샘플**(`data/sample_swings.csv` 29,400스윙 · `data/sample_changeups.csv` 10,500구 · `data/batter_lookup.csv` 903명)과 사전 집계 결과표(`results/`)만으로 대용량 원본 CSV 없이 스트림릿 웹 앱, 전체 파이프라인, 자동 테스트를 즉시 실행할 수 있습니다.
 
 ```bash
 pip install -r requirements.txt
 
-# 1) 경량 샘플로 전처리·검증·자동 테스트(58개 항목) 실행
+# 1) 인터랙티브 스트림릿 웹 앱 실행 (2026 타자 402명 탐색 · RQ1~RQ4 탐색기)
+streamlit run app.py
+
+# 2) 스트림릿 자동 화면 테스트 실행
+python tests/test_app.py
+
+# 3) 경량 샘플로 전처리·검증·자동 테스트(61개 항목) 실행
 python src/01_prepare_data.py --mode sample
 python src/02_validate_bat_tracking.py --mode sample
 python tests/test_bat_tracking.py --mode sample
 
-# 2) 원본 3시즌 Statcast CSV(212만 구) 보유 시 전체 파이프라인·차트·66개 전체 테스트 실행
+# 4) 원본 3시즌 Statcast CSV(212만 구) 보유 시 전체 파이프라인·차트·69개 전체 테스트 실행
 python src/01_prepare_data.py --mode full --raw-dir /path/to/statcast_csvs
 python src/02_validate_bat_tracking.py --mode full
 python src/03_make_figures.py --results-dir results --figures-dir figures
@@ -64,10 +70,13 @@ python tests/test_bat_tracking.py --mode full --check-figures
 
 ## 프로젝트 구조
 
+- `app.py` — 4개 탭(2026 타자 스윙 탐색기 · RQ1/RQ2 재현성과 블라인드 예측 · RQ3 투구 평면 상성 · RQ4 스윙 변화 자연실험) 스트림릿 웹 앱
+- `src/app_data.py` — 스트림릿 웹 앱용 데이터 로더, 2026 리그 백분위 계산, 악센트 무시 검색 및 스트라이크존 히트맵 피벗 모듈
 - `src/01_prepare_data.py` — DuckDB 기반 3시즌 스윙·체인지업 정제, Baseball Savant 상위 90% 경쟁 스윙 필터, 타자-시즌 집계 및 경량 샘플 추출
-- `src/02_validate_bat_tracking.py` — RQ1(재현성) · RQ2(시간 순서 블라인드 RidgeCV + 단측 부트스트랩 + Holm 보정) · RQ3(체인지업 추이 및 평면 상성) · RQ4(평균회귀 통제 자연실험) 실행
+- `src/02_validate_bat_tracking.py` — RQ1(재현성) · RQ2(시간 순서 블라인드 RidgeCV + 단측 부트스트랩 + Holm 보정) · RQ3(체인지업 추이 및 평면 상성) · RQ4(평균회귀 통제 자연실험) 및 3시즌 규정 타자 표 생성
 - `src/03_make_figures.py` — 검증 차트 4종(`figures/fig1~fig4.png`) 자동 생성
-- `tests/test_bat_tracking.py` — 데이터 무결성, Savant 경쟁 스윙 불변식, 번트/파울 배제, 물리 범위, 결과 스키마, 차트 유효성 자동 검증
-- `results/` — RQ1~RQ4 전체 검증표 및 2026 규정 타자 402명 배트 트래킹 리더보드(`batter_leaderboard_2026.csv`)
+- `tests/test_bat_tracking.py` — 데이터 무결성, Savant 경쟁 스윙 불변식, 번트/파울 배제, 물리 범위, 결과 스키마, 차트 유효성 자동 검증(전체 69항목 · 샘플 61항목)
+- `tests/test_app.py` — 웹 앱 데이터 헬퍼 단위 테스트 및 Streamlit `AppTest` 4개 탭 자동 화면·경고 검증
+- `results/` — RQ1~RQ4 전체 검증표, 2026 규정 타자 402명 리더보드(`batter_leaderboard_2026.csv`), 2024–2026 규정 타자 3시즌 추이(`batter_seasons_qualified.csv`, 1,193행)
 - `docs/FINDINGS_REPORT.md` — 통계 해석, 2026 스윙 변화 선수 사례, 현장 적용과 한계 보고서
 

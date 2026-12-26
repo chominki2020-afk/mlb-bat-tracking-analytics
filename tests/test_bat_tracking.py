@@ -220,8 +220,16 @@ def check_rq4(report, results_dir):
         report.check(f"rq4 {column} within [0, 1]", data[column].between(0, 1).all())
     report.check("rq4 verdicts are valid", data["verdict"].isin(["Significant", "Non-significant"]).all(),
                  set(data["verdict"]))
-    for name in ("rq4_swing_changers_2026", "batter_leaderboard_2026"):
+    for name in ("rq4_swing_changers_2026", "batter_leaderboard_2026", "batter_seasons_qualified"):
         report.check(f"{name} is non-empty with every batter named", has_names(pd.read_csv(results_dir / f"{name}.csv")))
+    qualified = pd.read_csv(results_dir / "batter_seasons_qualified.csv")
+    leaderboard = pd.read_csv(results_dir / "batter_leaderboard_2026.csv")
+    report.check("batter_seasons_qualified has 2024-2026",
+                 sorted(qualified["game_year"].unique().tolist()) == YEARS,
+                 sorted(qualified["game_year"].unique().tolist()))
+    report.check("batter_seasons_qualified 2026 count matches leaderboard",
+                 int((qualified["game_year"] == 2026).sum()) == len(leaderboard),
+                 f"{int((qualified['game_year'] == 2026).sum())} vs {len(leaderboard)}")
 
 
 def check_figures(report, figures_dir):
