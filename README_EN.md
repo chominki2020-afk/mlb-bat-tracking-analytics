@@ -1,4 +1,4 @@
-**Language:** [한국어](README.md) | **English**
+**Language:** [한국어](README.md) | **English** · **Live Web App:** [Open Streamlit Bat-Tracking Explorer](https://mlb-bat-tracking-analytics-hdduowmtinqg2vqjri7gj2.streamlit.app/)
 
 # ⚾ MLB Bat Tracking & Pitch-Plane Analytics (2024–2026)
 
